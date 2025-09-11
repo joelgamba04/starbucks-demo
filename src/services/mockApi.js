@@ -11,7 +11,14 @@ const k = {
 
 async function read(key, fallback) {
   const raw = await AsyncStorage.getItem(key);
-  return raw ? JSON.parse(raw) : fallback ?? null;
+  if (!raw) return fallback ?? null;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    console.warn("Corrupt storage for", key, "resetting:", e?.message);
+    await AsyncStorage.removeItem(key);
+    return fallback ?? null;
+  }
 }
 async function write(key, value) {
   await AsyncStorage.setItem(key, JSON.stringify(value));

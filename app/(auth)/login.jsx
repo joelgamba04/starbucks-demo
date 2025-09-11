@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Text, TextInput, View } from "react-native";
@@ -50,6 +51,19 @@ export default function Login() {
       <Link href="/register" style={{ marginTop: 8 }}>
         Create an account
       </Link>
+      <Button
+        title="Reset demo storage"
+        onPress={async () => {
+          await AsyncStorage.multiRemove([
+            "demo_users",
+            "demo_wallets",
+            "demo_ledgers",
+            "demo_offers",
+            "demo_auth",
+          ]);
+          alert("Demo storage cleared. Restart the app.");
+        }}
+      />
     </View>
   );
 }

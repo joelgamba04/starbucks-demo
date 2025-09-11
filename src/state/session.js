@@ -8,21 +8,26 @@ export function SessionProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    (async () => {
-      // Seed demo data once per app install/run
-      await api.seed();
-
-      // Restore previous session
-      const raw = await AsyncStorage.getItem("demo_auth");
-      if (raw) {
-        try {
-          setUser(JSON.parse(raw));
-        } catch {}
-      }
-      setReady(true);
-    })();
-  }, []);
+ useEffect(() => {
+   (async () => {
+     try {
+       await api.seed(); // may throw
+       const raw = await AsyncStorage.getItem("demo_auth");
+       if (raw) {
+         try {
+           setUser(JSON.parse(raw));
+         } catch (e) {
+           console.warn("Bad session JSON, clearing:", e);
+           await AsyncStorage.removeItem("demo_auth");
+         }
+       }
+     } catch (e) {
+       console.warn("Session init error:", e);
+     } finally {
+       setReady(true); // <-- never leave it false
+     }
+   })();
+ }, []);
 
   const login = async (email, password) => {
     const u = await api.login({ email, password });
